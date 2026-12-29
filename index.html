@@ -51,7 +51,7 @@ li>div{min-width:0;overflow-wrap:anywhere}li small{display:block;color:var(--mut
 .vazio{color:var(--mute);margin:12px 0 0}
 #recibo{display:none}
 @media print{@page{margin:0}body>*:not(#recibo){display:none!important}body{background:#fff!important;padding:0!important}
-#recibo{display:block;color:#000;font-family:"Courier New",monospace;line-height:1.35;padding:3mm;overflow-wrap:anywhere}#recibo img{width:100%}#recibo .c{text-align:center}#recibo .b{font-weight:700}#recibo hr{border:0;border-top:1px dashed #000}#recibo .ass{margin-top:12mm}}
+#recibo{display:block;color:#000;font-family:Arial,Helvetica,sans-serif;font-weight:700;-webkit-text-stroke:.25px #000;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.35;padding:3mm;overflow-wrap:anywhere}#recibo img{width:100%}#recibo .c{text-align:center}#recibo .b{font-weight:900;font-size:1.12em}#recibo hr{border:0;border-top:2px dashed #000}#recibo .ass{margin-top:12mm}}
 @media (max-width:460px){.tanques{grid-template-columns:repeat(2,minmax(0,1fr))}form,.filtros{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="login" style="max-width:420px;margin:auto;display:grid;gap:16px">
@@ -228,10 +228,13 @@ doc.addImage(img.src,"JPEG",mg,mg,lw,lh);
 L.forEach((l,i)=>{doc.setFont("courier",l.b?"bold":"normal");doc.setFontSize(tam);doc.text(l.t,l.c?w/2:mg,mg+lh+(i+1)*alt,{align:l.c?"center":"left"})});
 try{await dl.save({filename:"cupom-"+m.id.slice(-6)+".pdf",data:doc.output("blob")})}catch(e){if(e.code!=="declined")msg(msgId,"Não foi possível baixar o cupom.",true)}}
 let ultima=null;
+// logo em preto puro: tons de verde saem fracos na impressora
+function logoPreta(){const o=$("logo");try{const c=document.createElement("canvas");c.width=o.naturalWidth;c.height=o.naturalHeight;const x=c.getContext("2d");x.drawImage(o,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+for(let i=0;i<p.length;i+=4){const v=.3*p[i]+.59*p[i+1]+.11*p[i+2]<225?0:255;p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0);return c.toDataURL("image/png")}catch(e){return o.src}}
 function imprimir(m){
 let box=$("recibo");if(!box){box=el("div");box.id="recibo";document.body.append(box)}
-box.style.width=$("c-larg").value+"mm";box.style.fontSize=$("c-larg").value==="58"?"11px":"13px";
-const img=el("img");img.src=$("logo").src;box.replaceChildren(img);
+box.style.width=$("c-larg").value+"mm";box.style.fontSize=$("c-larg").value==="58"?"13px":"15px";
+const img=el("img");img.src=logoPreta();box.replaceChildren(img);
 const add=(t,c)=>box.append(el("div",t,c)),sep=()=>box.append(el("hr"));
 add("CERÂMICA SANTA BÁRBARA","c b");add("CNPJ 10.765.402/0001-30","c");if($("c-empresa").value.trim())add($("c-empresa").value.trim(),"c");
 add("COMPROVANTE DE SAÍDA","c b");add("SEM VALOR FISCAL","c");sep();
